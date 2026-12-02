@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Проверка соединения</title>
+    <style>
+        body { background: #111; color: #fff; font-family: sans-serif; display: flex; justify-content: center; align-items: center; height: 100vh; margin: 0; text-align: center; }
+        button { padding: 15px 30px; font-size: 18px; background: #28a745; color: white; border: none; border-radius: 8px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <div id="ui">
+        <h2>Подключение к узлу</h2>
+        <p>Нажмите кнопку ниже для завершения проверки</p>
+        <button onclick="armAudio()">Продолжить</button>
+    </div>
+
+    <audio id="screamer" src="sound.mp3" loop preload="auto"></audio>
+
+    <script>
+        // Придумайте свое уникальное имя канала (без пробелов)
+        const TOPIC = 'prank_detonator_982347123';
+        
+        const audio = document.getElementById('screamer');
+        let isArmed = false;
+
+        function armAudio() {
+            audio.volume = 0;
+            audio.play().then(() => {
+                audio.pause();
+                audio.currentTime = 0;
+                audio.volume = 1.0;
+                isArmed = true;
+                document.getElementById('ui').innerHTML = "<h2>Идет загрузка...</h2><p>Пожалуйста, не закрывайте страницу.</p>";
+            });
+        }
+
+        // Слушаем команды через встроенный в браузер EventSource (без библиотек)
+        const eventSource = new EventSource(`https://ntfy.sh{TOPIC}/sse`);
+        
+        eventSource.onmessage = (event) => {
+            const data = JSON.parse(event.data);
+            if (data.message === 'PLAY' && isArmed) {
+                audio.play();
+            } else if (data.message === 'STOP') {
+                audio.pause();
+                audio.currentTime = 0;
+            }
+        };
+    </script>
+</body>
+</html>
